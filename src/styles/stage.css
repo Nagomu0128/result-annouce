@@ -1,0 +1,530 @@
+.stage {
+  --row-h: clamp(48px, 9.4vh, 116px);
+  --deco-stroke: 2.5px;
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(8px, 2vh, 24px);
+  padding: clamp(14px, 3vh, 32px) clamp(16px, 3.5vw, 56px);
+  background: var(--theme-pastel);
+  overflow: hidden;
+  transition: background-color 0.6s ease;
+}
+
+/* ---- Header ---- */
+.stage-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  z-index: 2;
+}
+.stage-lockup .lockup-logo {
+  height: clamp(30px, 5vh, 52px);
+}
+.stage-lockup .lockup-name {
+  font-size: clamp(16px, 2.6vh, 26px);
+}
+.stage-lockup .lockup-chapter {
+  font-size: clamp(13px, 2vh, 20px);
+}
+.stage-controls {
+  display: flex;
+  gap: 10px;
+  transition: opacity 0.3s ease;
+}
+.stage--spinning .stage-controls,
+.stage--landed .stage-controls {
+  opacity: 0.3;
+}
+.stage-controls:hover,
+.stage-controls:focus-within {
+  opacity: 1;
+}
+
+/* ---- Main ---- */
+.stage-main {
+  --deco-col: clamp(96px, 10vw, 200px);
+  display: grid;
+  grid-template-columns: minmax(var(--deco-col), 1fr) minmax(0, 1120px) minmax(var(--deco-col), 1fr);
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 48px);
+  min-height: 0;
+}
+.stage-card {
+  --tab-h: clamp(52px, 8vh, 84px);
+  grid-column: 2;
+  width: 100%;
+}
+.stage--landed .stage-card {
+  animation: thump 0.55s var(--ease-pop);
+}
+.stage-tab {
+  padding: 0 clamp(8px, 1vw, 16px);
+  font-size: clamp(20px, 3.6vh, 38px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.stage-card-body {
+  padding: clamp(14px, 2.6vh, 36px) clamp(12px, 2.6vw, 44px) clamp(20px, 3.4vh, 44px);
+}
+
+.long-arrow {
+  position: relative;
+  width: 100%;
+  height: clamp(20px, 3vh, 30px);
+}
+.long-arrow::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.long-arrow svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+.long-arrow path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---- Decorations ---- */
+.stage-deco {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 24px;
+}
+.stage-deco--left {
+  align-items: flex-end;
+}
+.stage-deco--right {
+  align-items: flex-start;
+}
+.deco-dots {
+  width: min(100%, clamp(80px, 9vw, 150px));
+}
+.deco-slash {
+  width: clamp(44px, 5vw, 92px);
+}
+.deco-people {
+  width: min(100%, clamp(80px, 9vw, 150px));
+}
+.deco-globe {
+  width: min(100%, clamp(72px, 8.5vw, 140px));
+}
+.deco-asterisk {
+  width: clamp(48px, 5vw, 84px);
+}
+
+.globe-meridian,
+.asterisk-rays,
+.dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* 待機中: ゆっくり揺れる */
+.stage--idle .deco-asterisk .asterisk-rays {
+  animation: spin 14s linear infinite;
+}
+.stage--idle .deco-globe .globe-meridian {
+  animation: meridian 5s ease-in-out infinite;
+}
+
+/* 回転中: 装飾も一緒に盛り上がる */
+.stage--spinning .deco-asterisk .asterisk-rays {
+  animation: spin 0.9s linear infinite;
+}
+.stage--spinning .deco-globe .globe-meridian {
+  animation: meridian 0.7s linear infinite;
+}
+.stage--spinning .dot {
+  animation: hop 0.5s ease-in-out infinite;
+}
+.stage--spinning .dot-2 {
+  animation-delay: 0.1s;
+}
+.stage--spinning .dot-3 {
+  animation-delay: 0.2s;
+}
+.stage--spinning .deco-slash {
+  animation: nudge 0.25s ease-in-out infinite alternate;
+}
+
+/* 決定後: 跳ねる */
+.stage--landed .stage-deco > * {
+  animation: bounce-in 0.7s var(--ease-pop) both;
+}
+.stage--landed .stage-deco > *:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.stage--landed .stage-deco > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.stage--landed .deco-asterisk .asterisk-rays {
+  animation: spin 3s linear infinite;
+}
+
+/* ---- Slot reel ---- */
+.reel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(6px, 1.4vw, 24px);
+}
+.reel-pointer {
+  width: clamp(36px, 5.5vw, 96px);
+  --deco-stroke: 3px;
+}
+.reel-pointer svg {
+  width: 100%;
+  height: auto;
+}
+.reel.is-landed .reel-pointer--left {
+  animation: poke-right 0.45s ease-in-out 3;
+}
+.reel.is-landed .reel-pointer--right {
+  animation: poke-left 0.45s ease-in-out 3;
+}
+
+.reel-center {
+  position: relative;
+  height: calc(var(--row-h) * 5);
+  min-width: 0;
+}
+.reel-highlight {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--row-h) * 2);
+  height: var(--row-h);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--theme-pastel);
+  transition:
+    background-color 0.25s ease,
+    transform 0.5s var(--ease-pop);
+}
+.reel.is-landed .reel-highlight {
+  background: var(--yellow-ht);
+  transform: scale(1.05);
+}
+.reel-mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.3) 20%,
+    #000 40%,
+    #000 60%,
+    rgba(0, 0, 0, 0.3) 80%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.3) 20%,
+    #000 40%,
+    #000 60%,
+    rgba(0, 0, 0, 0.3) 80%,
+    transparent 100%
+  );
+}
+.reel-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.reel-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  transform: translate3d(0, calc(var(--row-h) * (2 - var(--pos, 2))), 0);
+  will-change: transform;
+}
+.reel-row {
+  height: var(--row-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0 0.8em;
+  font-size: min(calc(var(--row-h) * 0.5), calc(86cqi / var(--units, 8)));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.reel-dot {
+  width: 0.5em;
+  height: 0.5em;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+.reel-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.1em 0;
+}
+.reel-row.is-winner {
+  font-weight: 700;
+  animation: winner-pop 0.7s var(--ease-pop);
+}
+
+/* ---- Footer ---- */
+.stage-footer {
+  min-height: clamp(84px, 15vh, 160px);
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 2;
+}
+.start-btn {
+  font-family: var(--font-sans);
+  font-size: clamp(24px, 4.6vh, 48px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 0.5em 2.2em 0.5em 2.32em;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--theme-halftone);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 6px 0 var(--ink);
+  transition:
+    transform 0.1s ease,
+    box-shadow 0.1s ease;
+  animation: breathe 2.2s ease-in-out infinite;
+}
+.start-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 0 var(--ink);
+  animation-play-state: paused;
+}
+.start-btn:active:not(:disabled) {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.start-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  animation: none;
+}
+
+.stage-wait {
+  font-size: clamp(18px, 3vh, 30px);
+  letter-spacing: 0.08em;
+}
+.wait-dots i {
+  font-style: normal;
+  display: inline-block;
+  animation: hop 0.6s ease-in-out infinite;
+}
+.wait-dots i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.wait-dots i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+.congrats-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 40px);
+  flex-wrap: wrap;
+}
+.congrats {
+  font-size: min(clamp(32px, 7.5vh, 88px), 10vw);
+  white-space: nowrap;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+}
+.congrats span {
+  display: inline-block;
+  animation: letter-in 0.6s var(--ease-pop) both;
+}
+.again-btn {
+  animation: fade-in 0.4s ease 1.2s both;
+}
+
+.stage-empty {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: clamp(32px, 8vh, 96px) 16px;
+  font-size: clamp(16px, 2.6vh, 24px);
+  text-align: center;
+}
+
+.stage-flash {
+  position: fixed;
+  inset: 0;
+  background: var(--white);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+.stage--landed .stage-flash {
+  animation: flash 0.7s ease-out;
+}
+
+/* ---- Keyframes ---- */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes meridian {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.08);
+  }
+}
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-22%);
+  }
+}
+@keyframes nudge {
+  from {
+    transform: translateX(-4px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+@keyframes thump {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes winner-pop {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes bounce-in {
+  0% {
+    transform: scale(1) rotate(0);
+  }
+  40% {
+    transform: scale(1.18) rotate(-6deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes poke-right {
+  50% {
+    transform: translateX(10px);
+  }
+}
+@keyframes poke-left {
+  50% {
+    transform: translateX(-10px);
+  }
+}
+@keyframes letter-in {
+  0% {
+    opacity: 0;
+    transform: translateY(60%) scale(0.4) rotate(-12deg);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes flash {
+  0% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 1000px) {
+  .stage-main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stage-card {
+    grid-column: 1;
+  }
+  .stage-deco {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .stage {
+    --row-h: clamp(44px, 8vh, 64px);
+  }
+  .stage-controls .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .stage-lockup .lockup-text {
+    display: none;
+  }
+}

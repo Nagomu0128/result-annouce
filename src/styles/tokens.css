@@ -1,0 +1,41 @@
+/* GDGoC Branding Guide のデザイントークン */
+:root {
+  color-scheme: light;
+
+  /* Core colors */
+  --blue: #4285f4;
+  --green: #34a853;
+  --yellow: #f9ab00;
+  --red: #ea4335;
+
+  /* Halftones */
+  --blue-ht: #57caff;
+  --green-ht: #5cdb6d;
+  --yellow-ht: #ffd427;
+  --red-ht: #ff7daf;
+
+  /* Pastels */
+  --blue-pa: #c3ecf6;
+  --green-pa: #ccf6c5;
+  --yellow-pa: #ffe7a5;
+  --red-pa: #f8d8d8;
+
+  /* Grayscale */
+  --off-white: #f0f0f0;
+  --ink: #1e1e1e;
+  --white: #ffffff;
+  --ink-2: #5f6368;
+
+  /* テーマ（JS から上書き） */
+  --theme-core: var(--blue);
+  --theme-halftone: var(--blue-ht);
+  --theme-pastel: var(--blue-pa);
+
+  /* Type: Google Sans（主）/ Google Sans Code（補助） */
+  --font-sans: 'Google Sans', 'Noto Sans JP', system-ui, -apple-system, 'Hiragino Sans', sans-serif;
+  --font-mono: 'Google Sans Code', 'Noto Sans JP', ui-monospace, 'SFMono-Regular', monospace;
+
+  --stroke: 2px;
+  --radius-pill: 999px;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

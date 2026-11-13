@@ -1,0 +1,448 @@
+.setup {
+  --gutter: clamp(16px, 4vw, 48px);
+  min-height: 100dvh;
+  background: var(--off-white);
+  padding: 0 var(--gutter);
+}
+
+.setup-header,
+.setup-hero,
+.setup-grid,
+.setup-footer-inner {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.setup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 0 8px;
+}
+.setup-kicker {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  background: var(--white);
+}
+
+/* ---- Hero ---- */
+.setup-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: clamp(24px, 5vw, 48px) 0 clamp(24px, 4vw, 40px);
+}
+.setup-title {
+  font-size: clamp(40px, 7vw, 80px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.setup-title b {
+  font-weight: 700;
+}
+.setup-lead {
+  margin-top: 16px;
+  font-size: clamp(15px, 1.6vw, 17px);
+  line-height: 1.7;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.setup-hero-deco {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 16px 20px;
+  flex: none;
+}
+.hero-dots {
+  width: 120px;
+  grid-column: 1 / span 2;
+}
+.hero-slash {
+  width: 48px;
+}
+.hero-globe {
+  width: 72px;
+}
+.hero-asterisk {
+  display: none;
+}
+
+/* ---- Grid & panels ---- */
+.setup-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px;
+  align-items: start;
+  padding-bottom: 48px;
+}
+.setup-col {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+}
+.panel {
+  --tab-h: 52px;
+  min-width: 0;
+}
+.panel--teams {
+  --notch-fill: var(--white);
+}
+.tab-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.tab-num {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.panel-body {
+  padding: 20px 24px 24px;
+  display: grid;
+  gap: 18px;
+}
+
+/* ---- Fields ---- */
+.field {
+  display: grid;
+  gap: 8px;
+}
+.field-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding: 0;
+}
+.input {
+  width: 100%;
+  min-width: 0;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 16px;
+  background: var(--white);
+  transition: box-shadow 0.15s ease;
+}
+.input::placeholder {
+  color: #9aa0a6;
+}
+.input:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px var(--theme-halftone);
+}
+.input:disabled {
+  background: var(--off-white);
+  cursor: not-allowed;
+}
+.textarea {
+  resize: vertical;
+  line-height: 1.6;
+  min-height: 120px;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 6px;
+  border: var(--stroke) solid transparent;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-size: 14px;
+}
+.swatch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.swatch-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: var(--stroke) solid var(--ink);
+}
+.swatch:hover {
+  background: var(--off-white);
+}
+.swatch:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--theme-pastel);
+  font-weight: 700;
+}
+.swatch:has(input:focus-visible) {
+  outline: 3px solid var(--theme-core);
+  outline-offset: 2px;
+}
+
+.add-row {
+  display: flex;
+  gap: 10px;
+}
+.bulk {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.notice {
+  min-height: 1.4em;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.notice--ok {
+  color: #188038;
+}
+.notice--warn {
+  color: #b3261e;
+}
+
+/* ---- Team list ---- */
+.teams-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.counter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.counter-text {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.counter-text b {
+  font-size: 26px;
+}
+.meter {
+  flex: 1;
+  max-width: 220px;
+  height: 12px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--white);
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--theme-core);
+  transition: width 0.3s ease;
+}
+.hint {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.team-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  max-height: min(64vh, 680px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.team-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 6px;
+  border: var(--stroke) solid transparent;
+  border-radius: 16px;
+  transition: background-color 0.15s ease;
+}
+.team-row:hover {
+  background: var(--off-white);
+}
+.team-row.is-selected {
+  border-color: var(--ink);
+  background: var(--theme-pastel);
+}
+.team-pick {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.team-pick input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.radio {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+}
+.team-pick input:checked + .radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.team-pick input:focus-visible + .radio {
+  box-shadow: 0 0 0 4px var(--theme-halftone);
+}
+.team-num {
+  font-size: 13px;
+  color: var(--ink-2);
+  width: 2ch;
+  flex: none;
+}
+.team-dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+}
+.team-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.team-row.is-selected .team-name {
+  font-weight: 700;
+}
+.team-badge {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 40px 16px;
+  border: var(--stroke) dashed #9aa0a6;
+  border-radius: 20px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.empty-icon {
+  width: 96px;
+}
+
+/* ---- Sticky footer ---- */
+.setup-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 14px var(--gutter);
+  background: color-mix(in srgb, var(--off-white) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: var(--stroke) solid var(--ink);
+}
+.setup-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.setup-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.setup-status b {
+  color: var(--ink);
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.setup-status-label {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--white);
+}
+
+@media (max-width: 860px) {
+  .setup-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .setup-hero-deco {
+    display: none;
+  }
+  .team-list {
+    max-height: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .lockup-name {
+    font-size: 15px;
+  }
+  .lockup-logo {
+    height: 28px;
+  }
+  .panel-body {
+    padding: 16px;
+  }
+  .add-row {
+    flex-direction: column;
+  }
+  .add-row .btn {
+    align-self: flex-start;
+  }
+  .setup-footer-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .setup-footer-inner .btn {
+    width: 100%;
+  }
+}
