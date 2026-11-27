@@ -297,25 +297,36 @@
   opacity: 0;
   pointer-events: none;
 }
-.radio {
-  width: 22px;
-  height: 22px;
+/* チェックボックス（選択中は発表順の番号を表示） */
+.check {
+  width: 24px;
+  height: 24px;
   flex: none;
   display: grid;
   place-items: center;
   border: var(--stroke) solid var(--ink);
-  border-radius: 50%;
+  border-radius: 8px;
   background: var(--white);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    background-color 0.15s ease,
+    transform 0.2s var(--ease-pop);
 }
-.team-pick input:checked + .radio::after {
-  content: '';
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+.team-pick input:checked + .check {
   background: var(--ink);
+  color: var(--white);
+  transform: scale(1.08);
 }
-.team-pick input:focus-visible + .radio {
+.team-pick input:focus-visible + .check {
   box-shadow: 0 0 0 4px var(--theme-halftone);
+}
+.team-row.is-locked .team-pick {
+  cursor: not-allowed;
+}
+.team-row.is-locked .team-pick > :not(input) {
+  opacity: 0.45;
 }
 .team-num {
   font-size: 13px;
@@ -343,6 +354,10 @@
 }
 .team-badge {
   flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -364,6 +379,85 @@
 }
 .empty-icon {
   width: 96px;
+}
+.empty--sm {
+  padding: 24px 16px;
+  text-align: center;
+}
+
+/* ---- Lineup (発表順) ---- */
+.panel--lineup {
+  grid-column: 1 / -1;
+}
+.lineup-layout {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px 32px;
+  align-items: start;
+}
+.lineup-main {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.lineup-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.lineup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.lineup-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 15em) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px 7px 10px;
+  border: var(--stroke) solid var(--ink);
+  border-radius: 18px;
+  background: var(--theme-pastel);
+}
+.lineup-num {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+}
+.lineup-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.lineup-team .team-name {
+  font-weight: 700;
+}
+.input--sm {
+  padding: 7px 12px;
+  font-size: 15px;
+  border-radius: 12px;
+}
+.lineup-actions {
+  display: flex;
+  gap: 2px;
+}
+.lineup-interval {
+  gap: 12px;
+}
+.swatch--text {
+  padding: 8px 16px;
+  border-color: var(--ink);
+  background: var(--white);
 }
 
 /* ---- Sticky footer ---- */
@@ -414,6 +508,9 @@
   .setup-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .lineup-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .setup-hero-deco {
     display: none;
   }
@@ -434,6 +531,13 @@
   }
   .add-row {
     flex-direction: column;
+  }
+  .lineup-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .lineup-label {
+    grid-column: 2 / -1;
+    grid-row: 2;
   }
   .add-row .btn {
     align-self: flex-start;

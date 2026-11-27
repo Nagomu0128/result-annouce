@@ -25,19 +25,31 @@ export function shuffle<T>(arr: readonly T[], rng: () => number): T[] {
   return a
 }
 
+/** 画面に見えている行数 */
+export const VISIBLE_ROWS = VISIBLE_PAD * 2 + 1
+
+export type BuildReelOptions = {
+  rng?: () => number
+  minRows?: number
+  /**
+   * 回転開始時に見えている行（上から VISIBLE_ROWS 行）。
+   * 前回の停止画面をそのまま渡すと、そこから途切れずに次の回転を始められる。
+   * teams に含まれないチーム（発表済みのチーム）が入っていてもよい。
+   */
+  from?: readonly Team[]
+}
+
 /**
  * スロットに流すチーム列を作る。
  * 全チームをシャッフルして何周か並べ、最後の周に含まれる発表チームを停止位置にする。
  * 隣り合う行が同じチームにならないように調整する（チームが2つ以上の場合）。
  */
-export function buildReel(
-  teams: readonly Team[],
-  winnerId: string,
-  opts: { rng?: () => number; minRows?: number } = {},
-): Reel {
+export function buildReel(teams: readonly Team[], winnerId: string, opts: BuildReelOptions = {}): Reel {
   const n = teams.length
   if (n === 0) throw new Error('teams is empty')
   if (!teams.some((t) => t.id === winnerId)) throw new Error('winner is not in teams')
+  const from = opts.from
+  if (from && from.length !== VISIBLE_ROWS) throw new Error(`from must have ${VISIBLE_ROWS} rows`)
 
   const rng = opts.rng ?? Math.random
   const minRows = opts.minRows ?? DEFAULT_MIN_ROWS
@@ -46,7 +58,7 @@ export function buildReel(
   const seq: Team[] = []
   const pushLoop = () => {
     const s = shuffle(teams, rng)
-    const prev = seq[seq.length - 1]
+    const prev = seq.length ? seq[seq.length - 1] : from?.[from.length - 1]
     if (n > 1 && prev && s[0].id === prev.id) {
       const j = 1 + Math.floor(rng() * (n - 1))
       ;[s[0], s[j]] = [s[j], s[0]]
@@ -68,6 +80,16 @@ export function buildReel(
   // 停止後も下に VISIBLE_PAD 行見えるように足す
   while (seq.length < target + VISIBLE_PAD + 1) pushLoop()
 
+  if (from) {
+    // 前回の停止画面（中央 = from[VISIBLE_PAD]）から回り始める
+    const all = [...from, ...seq.slice(0, target + VISIBLE_PAD + 1)]
+    return {
+      items: all.map((team, i) => ({ key: `${i}-${team.id}`, team })),
+      startIndex: VISIBLE_PAD,
+      targetIndex: from.length + target,
+    }
+  }
+
   // 開始時に上に VISIBLE_PAD 行見えるように先頭へ足す（隣接重複を避ける）
   const leadPool = shuffle(teams, rng)
   const lead: Team[] = []
@@ -88,6 +110,13 @@ export function buildReel(
     startIndex: VISIBLE_PAD,
     targetIndex: VISIBLE_PAD + target,
   }
+}
+
+/** 停止した状態で見えている行（次の回転の from に渡す） */
+export function visibleAtTarget(reel: Reel): Team[] {
+  return reel.items
+    .slice(reel.targetIndex - VISIBLE_PAD, reel.targetIndex + VISIBLE_PAD + 1)
+    .map((it) => it.team)
 }
 
 // ---- 回転のイージング ----

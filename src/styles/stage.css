@@ -36,7 +36,8 @@
   transition: opacity 0.3s ease;
 }
 .stage--spinning .stage-controls,
-.stage--landed .stage-controls {
+.stage--landed .stage-controls,
+.stage--results .stage-controls {
   opacity: 0.3;
 }
 .stage-controls:hover,
@@ -62,10 +63,73 @@
   animation: thump 0.55s var(--ease-pop);
 }
 .stage-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
   padding: 0 clamp(8px, 1vw, 16px);
   font-size: clamp(20px, 3.6vh, 38px);
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+/* 今発表している賞の名前 / 結果一覧 */
+.stage-tab-badge {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.6em;
+  line-height: 1.2;
+  padding: 0.3em 0.9em;
+  border: 2.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--theme-halftone);
+  animation: badge-in 0.5s var(--ease-pop) both;
+}
+
+/* タブ右側：矢印 + 進行状況 */
+.stage-aside {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 22px);
+  width: 100%;
+  height: 100%;
+}
+.stage-aside .long-arrow {
+  flex: 1;
+  width: auto;
+  min-width: 24px;
+}
+.rounds {
+  flex: none;
+  display: flex;
+  gap: clamp(6px, 0.8vw, 10px);
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+}
+.round {
+  width: clamp(26px, 4vh, 42px);
+  height: clamp(26px, 4vh, 42px);
+  display: grid;
+  place-items: center;
+  border: 2.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  font-family: var(--font-mono);
+  font-size: clamp(12px, 1.9vh, 19px);
+  font-weight: 700;
+  line-height: 1;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    transform 0.4s var(--ease-pop);
+}
+.round.is-current {
+  background: var(--theme-halftone);
+  transform: scale(1.15);
+}
+.round.is-done {
+  background: var(--ink);
+  color: var(--white);
 }
 .stage-card-body {
   padding: clamp(14px, 2.6vh, 36px) clamp(12px, 2.6vw, 44px) clamp(20px, 3.4vh, 44px);
@@ -169,8 +233,14 @@
   animation: nudge 0.25s ease-in-out infinite alternate;
 }
 
+/* 結果一覧: 待機中と同じくゆっくり */
+.stage--results .deco-globe .globe-meridian {
+  animation: meridian 5s ease-in-out infinite;
+}
+
 /* 決定後: 跳ねる */
-.stage--landed .stage-deco > * {
+.stage--landed .stage-deco > *,
+.stage--results .stage-deco > * {
   animation: bounce-in 0.7s var(--ease-pop) both;
 }
 .stage--landed .stage-deco > *:nth-child(2) {
@@ -179,7 +249,8 @@
 .stage--landed .stage-deco > *:nth-child(3) {
   animation-delay: 0.12s;
 }
-.stage--landed .deco-asterisk .asterisk-rays {
+.stage--landed .deco-asterisk .asterisk-rays,
+.stage--results .deco-asterisk .asterisk-rays {
   animation: spin 3s linear infinite;
 }
 
@@ -372,6 +443,123 @@
   animation: fade-in 0.4s ease 1.2s both;
 }
 
+/* 連続発表: 次へ / カウントダウン */
+.next-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: fade-in 0.4s ease 0.6s both;
+}
+.next-btn {
+  font-size: clamp(16px, 2.4vh, 22px);
+  padding: 0.5em 0.6em 0.5em 1.2em;
+  gap: 0.6em;
+}
+.countdown {
+  position: relative;
+  width: 1.9em;
+  height: 1.9em;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+}
+.countdown svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.countdown circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+.countdown-track {
+  stroke: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.countdown-bar {
+  stroke: var(--theme-core);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation: countdown var(--dur, 5s) linear forwards;
+}
+.countdown-num {
+  font-size: 0.78em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ---- 受賞チーム一覧 ---- */
+.results {
+  height: calc(var(--row-h) * 5);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  align-content: center;
+  gap: calc(var(--row-h) * 0.14);
+  container-type: inline-size;
+}
+.results-row {
+  height: calc(var(--row-h) * 0.84);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0 0.9em 0 0.3em;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  font-size: min(calc(var(--row-h) * 0.4), calc(94cqi / var(--units, 12)));
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  animation: result-in 0.6s var(--ease-pop) both;
+  animation-delay: calc(var(--i, 0) * 0.16s + 0.15s);
+}
+.results-num {
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.results-label {
+  flex: none;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.62em;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0.3em 0.9em;
+  border: 2.5px solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--yellow-ht);
+}
+.results-dot {
+  width: 0.5em;
+  height: 0.5em;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+}
+.results-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0.1em 0;
+  font-weight: 700;
+}
+
 .stage-empty {
   display: grid;
   justify-items: center;
@@ -495,6 +683,31 @@
     opacity: 1;
   }
 }
+@keyframes countdown {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+@keyframes badge-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes result-in {
+  0% {
+    opacity: 0;
+    transform: translateY(40%) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
 @keyframes flash {
   0% {
     opacity: 0.8;
@@ -526,5 +739,8 @@
   }
   .stage-lockup .lockup-text {
     display: none;
+  }
+  .stage-tab-badge {
+    max-width: 7em;
   }
 }

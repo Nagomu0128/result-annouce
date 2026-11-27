@@ -9,6 +9,7 @@ import {
   STORAGE_KEY,
   type AppData,
 } from '../lib/storage'
+import { moveWinner, setWinnerLabel, toggleWinner } from '../lib/winners'
 
 export type AddResult = { added: number; duplicates: number; overflow: number }
 
@@ -20,7 +21,12 @@ type AppState = {
   addTeams: (names: string[]) => AddResult
   removeTeam: (id: string) => void
   clearTeams: () => void
-  setWinner: (id: string) => void
+  /** 発表チームに加える / 外す（最大 MAX_WINNERS） */
+  toggleWinner: (teamId: string) => void
+  /** 発表順を delta だけ動かす（-1 で1つ前へ） */
+  moveWinner: (teamId: string, delta: number) => void
+  setWinnerLabel: (teamId: string, label: string) => void
+  setIntervalSec: (sec: number) => void
 }
 
 const Ctx = createContext<AppState | null>(null)
@@ -84,10 +90,14 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
         setData((d) => ({
           ...d,
           teams: d.teams.filter((t) => t.id !== id),
-          winnerId: d.winnerId === id ? null : d.winnerId,
+          winners: d.winners.filter((w) => w.teamId !== id),
         })),
-      clearTeams: () => setData((d) => ({ ...d, teams: [], winnerId: null })),
-      setWinner: (id) => setData((d) => ({ ...d, winnerId: id })),
+      clearTeams: () => setData((d) => ({ ...d, teams: [], winners: [] })),
+      toggleWinner: (teamId) => setData((d) => ({ ...d, winners: toggleWinner(d.winners, teamId) })),
+      moveWinner: (teamId, delta) => setData((d) => ({ ...d, winners: moveWinner(d.winners, teamId, delta) })),
+      setWinnerLabel: (teamId, label) =>
+        setData((d) => ({ ...d, winners: setWinnerLabel(d.winners, teamId, label) })),
+      setIntervalSec: (sec) => setData((d) => ({ ...d, intervalSec: sec })),
     }),
     [data, addTeams],
   )

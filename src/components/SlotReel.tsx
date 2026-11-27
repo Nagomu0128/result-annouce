@@ -27,9 +27,10 @@ export function SlotReel({ reel, colorOf, spinning, landed, durationMs, onRowPas
 
   const setPos = (pos: number) => stripRef.current?.style.setProperty('--pos', String(pos))
 
-  // 静止時の位置
+  // 静止時の位置。回転開始時も描画前に開始位置へ合わせる
+  // （連続発表で前回の停止位置のまま新しいリールが一瞬見えないように）
   useLayoutEffect(() => {
-    if (!spinning) setPos(landed ? reel.targetIndex : reel.startIndex)
+    setPos(landed && !spinning ? reel.targetIndex : reel.startIndex)
   }, [reel, spinning, landed])
 
   // 回転アニメーション（React の再レンダーを挟まず rAF で直接動かす）

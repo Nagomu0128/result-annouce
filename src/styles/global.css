@@ -233,6 +233,17 @@ fieldset {
   border-color: var(--ink);
   background: var(--red-pa);
 }
+.icon-btn--plain:hover {
+  background: var(--theme-halftone);
+}
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.icon-btn--sm:disabled:hover {
+  border-color: transparent;
+  background: transparent;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

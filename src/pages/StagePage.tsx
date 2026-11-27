@@ -10,13 +10,23 @@ import {
 import { Link } from 'react-router-dom'
 import { BrandLockup } from '../components/brand/GdgLogo'
 import { Asterisk, DoubleSlash, Dots, Globe, People } from '../components/brand/Shapes'
-import { FullscreenIcon, SettingsIcon, SoundOffIcon, SoundOnIcon } from '../components/Icons'
+import { Countdown } from '../components/Countdown'
+import {
+  ArrowRightIcon,
+  FullscreenIcon,
+  PauseIcon,
+  PlayIcon,
+  SettingsIcon,
+  SoundOffIcon,
+  SoundOnIcon,
+} from '../components/Icons'
 import { NotchFrame } from '../components/NotchFrame'
+import { ResultsBoard } from '../components/ResultsBoard'
 import { SlotReel } from '../components/SlotReel'
 import { useAppState } from '../hooks/useAppState'
 import { CORE, teamColor, themeVars } from '../lib/brand'
 import { celebrate } from '../lib/celebrate'
-import { buildReel, type Reel } from '../lib/reel'
+import { buildReel, visibleAtTarget, type Reel } from '../lib/reel'
 import {
   ensureAudio,
   isMuted,
@@ -26,9 +36,18 @@ import {
   startDrumroll,
   type Drumroll,
 } from '../lib/sound'
+import type { Team } from '../lib/storage'
+import { resolveLineup, type LineupEntry } from '../lib/winners'
 import '../styles/stage.css'
 
-type Phase = 'idle' | 'spinning' | 'landed'
+/**
+ * idle → spinning → landed →（次のチームがあれば）spinning → landed → … → results
+ * 発表チームが1つだけのときは landed で終わる（従来どおり）。
+ */
+type Phase = 'idle' | 'spinning' | 'landed' | 'results'
+
+/** START を押した時点の内容。発表の途中で設定画面が編集されても影響しないように固定する */
+type Run = { teams: Team[]; lineup: LineupEntry[] }
 
 const MIN_SPIN_MS = 5000
 const MAX_SPIN_MS = 7000
@@ -51,48 +70,103 @@ function LongArrow() {
   )
 }
 
+/** カード右上の進行状況（何チーム目か） */
+function Rounds({ total, current, done }: { total: number; current: number | null; done: number }) {
+  return (
+    <ol className="rounds" aria-hidden="true">
+      {Array.from({ length: total }, (_, i) => (
+        <li key={i} className={`round ${i < done ? 'is-done' : ''} ${i === current ? 'is-current' : ''}`}>
+          {i + 1}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function Congrats() {
+  return (
+    <p className="congrats" aria-hidden="true">
+      {[...CONGRATS].map((ch, i) => (
+        <span
+          key={i}
+          style={{ color: CONGRATS_COLORS[i % CONGRATS_COLORS.length], animationDelay: `${i * 35}ms` }}
+        >
+          {ch}
+        </span>
+      ))}
+    </p>
+  )
+}
+
+const withLabel = (e: LineupEntry) => (e.label ? `${e.label} ${e.team.name}` : e.team.name)
+
 export function StagePage() {
   const { data } = useAppState()
-  const { teams, winnerId } = data
-  const winner = teams.find((t) => t.id === winnerId) ?? null
+  const { teams, winners, intervalSec } = data
+  const liveLineup = useMemo(() => resolveLineup(teams, winners), [teams, winners])
 
   const [phase, setPhase] = useState<Phase>('idle')
   const phaseRef = useRef<Phase>('idle')
   const [round, setRound] = useState(0)
+  const [run, setRun] = useState<Run | null>(null)
+  const [step, setStep] = useState(0)
   const [reel, setReel] = useState<Reel | null>(null)
   const [durationMs, setDurationMs] = useState(6000)
+  const [paused, setPaused] = useState(false)
   const [muted, setMutedState] = useState(isMuted)
   const rollRef = useRef<Drumroll | null>(null)
-  const stopConfettiRef = useRef<(() => void) | null>(null)
+  const stopConfettiRef = useRef<((clearScreen?: boolean) => void) | null>(null)
 
   const go = (p: Phase) => {
     phaseRef.current = p
     setPhase(p)
   }
 
+  // 発表中は START 時点の内容、待機中は最新の設定を表示する
+  const lineup = run?.lineup ?? liveLineup
+  const total = lineup.length
+  const multi = total > 1
+  const current = lineup[step] ?? null
+  const isLast = step >= total - 1
+  const autoAdvance = intervalSec > 0
+
   useEffect(() => {
     document.title = `${data.eventTitle || '結果発表'} | 結果発表スロット`
   }, [data.eventTitle])
 
-  // 待機中のみリールを作り直す（回転中に設定が変わっても影響しない）
-  const hasWinner = winner !== null
+  // 待機中のみ1チーム目のリールを作り直す（回転中に設定が変わっても影響しない）。
+  // チームの構成が変わったときだけ作り直し、設定画面でタイトル等を編集しても
+  // プロジェクターに映っている待機画面の並びが変わらないようにする。
+  const teamsKey = useMemo(() => teams.map((t) => `${t.id}\u0001${t.name}`).join('\u0002'), [teams])
+  const firstId = liveLineup[0]?.team.id ?? null
   useLayoutEffect(() => {
     if (phase !== 'idle') return
-    setReel(hasWinner && winnerId ? buildReel(teams, winnerId) : null)
-  }, [phase, teams, winnerId, hasWinner, round])
+    setReel(firstId ? buildReel(teams, firstId) : null)
+    // teams は teamsKey が変わったときに読めば十分
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, teamsKey, firstId, round])
 
-  const colorMap = useMemo(() => new Map(teams.map((t, i) => [t.id, teamColor(i)])), [teams])
+  const colorTeams = run?.teams ?? teams
+  const colorMap = useMemo(() => new Map(colorTeams.map((t, i) => [t.id, teamColor(i)])), [colorTeams])
   const colorOf = useCallback((id: string) => colorMap.get(id) ?? CORE.blue, [colorMap])
 
-  const start = useCallback(() => {
-    if (phaseRef.current !== 'idle' || !reel) return
+  const spin = useCallback((next: Reel) => {
     ensureAudio()
     const ms = MIN_SPIN_MS + Math.random() * (MAX_SPIN_MS - MIN_SPIN_MS)
     setDurationMs(ms)
+    setReel(next)
     rollRef.current?.stop()
     rollRef.current = startDrumroll(ms / 1000)
     go('spinning')
-  }, [reel])
+  }, [])
+
+  const start = useCallback(() => {
+    if (phaseRef.current !== 'idle' || !reel || liveLineup.length === 0) return
+    setRun({ teams, lineup: liveLineup })
+    setStep(0)
+    setPaused(false)
+    spin(reel)
+  }, [reel, teams, liveLineup, spin])
 
   const handleLanded = useCallback(() => {
     rollRef.current?.stop()
@@ -100,12 +174,39 @@ export function StagePage() {
     playFinale()
     stopConfettiRef.current?.()
     stopConfettiRef.current = celebrate()
+    setPaused(false)
     go('landed')
   }, [])
+
+  /** 次のチームの発表へ。最後のチームの後は受賞チーム一覧を表示する */
+  const advance = useCallback(() => {
+    if (phaseRef.current !== 'landed' || !run || !reel || run.lineup.length < 2) return
+    // 次の発射は止めるが、舞っている紙吹雪はそのまま落とす
+    stopConfettiRef.current?.(false)
+    stopConfettiRef.current = null
+    const next = step + 1
+    if (next < run.lineup.length) {
+      // 発表済みのチームは次のリールに流さない
+      const announced = new Set(run.lineup.slice(0, next).map((e) => e.team.id))
+      const pool = run.teams.filter((t) => !announced.has(t.id))
+      setStep(next)
+      // 今止まっている画面から途切れずに回り始める
+      spin(buildReel(pool, run.lineup[next].team.id, { from: visibleAtTarget(reel) }))
+    } else {
+      playFinale()
+      stopConfettiRef.current = celebrate()
+      go('results')
+    }
+  }, [run, reel, step, spin])
 
   const reset = useCallback(() => {
     stopConfettiRef.current?.()
     stopConfettiRef.current = null
+    rollRef.current?.stop()
+    rollRef.current = null
+    setRun(null)
+    setStep(0)
+    setPaused(false)
     go('idle')
     setRound((r) => r + 1)
   }, [])
@@ -121,16 +222,26 @@ export function StagePage() {
     setMutedState(next)
   }
 
+  const canReset = (phase === 'landed' && !multi) || phase === 'results'
+
   // キーボード / プレゼンター用リモコン操作
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
-      if (phaseRef.current === 'idle' && START_KEYS.has(e.key)) {
-        e.preventDefault()
-        start()
-      } else if (phaseRef.current === 'landed' && (e.key === 'r' || e.key === 'R')) {
-        reset()
+      const p = phaseRef.current
+      if (START_KEYS.has(e.key)) {
+        if (p === 'idle') {
+          e.preventDefault()
+          start()
+        } else if (p === 'landed' && multi) {
+          e.preventDefault()
+          advance()
+        }
+      } else if (e.key === 'r' || e.key === 'R') {
+        if (canReset) reset()
+      } else if (e.key === 'p' || e.key === 'P') {
+        if (p === 'landed' && multi && autoAdvance) setPaused((v) => !v)
       } else if (e.key === 'f' || e.key === 'F') {
         toggleFullscreen()
       } else if (e.key === 'm' || e.key === 'M') {
@@ -149,6 +260,16 @@ export function StagePage() {
     },
     [],
   )
+
+  const tabBadge = phase === 'results' ? '受賞チーム' : current?.label || null
+  const doneCount = phase === 'results' ? total : phase === 'landed' ? step + 1 : step
+
+  let announcement = ''
+  if (phase === 'landed' && current) {
+    announcement = multi ? `${step + 1}チーム目: ${withLabel(current)}` : `発表: ${withLabel(current)}`
+  } else if (phase === 'results') {
+    announcement = `受賞チーム: ${lineup.map(withLabel).join('、')}`
+  }
 
   return (
     <div className={`stage stage--${phase}`} style={themeVars(data.theme) as CSSProperties}>
@@ -189,15 +310,33 @@ export function StagePage() {
 
         <NotchFrame
           className="stage-card"
-          tab={<span className="stage-tab">{data.eventTitle || '結果発表'}</span>}
-          aside={<LongArrow />}
+          tab={
+            <span className="stage-tab">
+              {data.eventTitle || '結果発表'}
+              {tabBadge ? (
+                <span key={tabBadge} className="stage-tab-badge">
+                  {tabBadge}
+                </span>
+              ) : null}
+            </span>
+          }
+          aside={
+            <div className="stage-aside">
+              <LongArrow />
+              {multi ? (
+                <Rounds total={total} current={phase === 'results' ? null : step} done={doneCount} />
+              ) : null}
+            </div>
+          }
           radius={36}
           tabRadius={24}
           fillet={24}
           stroke={3}
         >
           <div className="stage-card-body">
-            {reel ? (
+            {phase === 'results' && run ? (
+              <ResultsBoard entries={run.lineup} colorOf={colorOf} />
+            ) : reel ? (
               <SlotReel
                 reel={reel}
                 colorOf={colorOf}
@@ -249,24 +388,54 @@ export function StagePage() {
 
         {phase === 'landed' ? (
           <div className="congrats-wrap">
-            <p className="congrats" aria-hidden="true">
-              {[...CONGRATS].map((ch, i) => (
-                <span
-                  key={i}
-                  style={{ color: CONGRATS_COLORS[i % CONGRATS_COLORS.length], animationDelay: `${i * 35}ms` }}
+            <Congrats />
+            {multi ? (
+              <div className="next-controls">
+                <button
+                  className="btn btn-secondary next-btn"
+                  type="button"
+                  onClick={advance}
+                  title={`${isLast ? '結果一覧へ' : '次の発表へ'} (Space / →)`}
                 >
-                  {ch}
-                </span>
-              ))}
-            </p>
-            <button className="btn btn-secondary again-btn" type="button" onClick={reset} title="もう一度 (R)">
-              もう一度
+                  {isLast ? '結果一覧へ' : '次の発表へ'}
+                  {autoAdvance && !paused ? (
+                    <Countdown key={step} seconds={intervalSec} onDone={advance} />
+                  ) : (
+                    <ArrowRightIcon />
+                  )}
+                </button>
+                {autoAdvance ? (
+                  <button
+                    className="icon-btn"
+                    type="button"
+                    onClick={() => setPaused((v) => !v)}
+                    aria-pressed={paused}
+                    aria-label={paused ? '自動で進める' : '自動で進むのを一時停止'}
+                    title={paused ? '自動で進める (P)' : '一時停止 (P)'}
+                  >
+                    {paused ? <PlayIcon /> : <PauseIcon />}
+                  </button>
+                ) : null}
+              </div>
+            ) : (
+              <button className="btn btn-secondary again-btn" type="button" onClick={reset} title="もう一度 (R)">
+                もう一度
+              </button>
+            )}
+          </div>
+        ) : null}
+
+        {phase === 'results' ? (
+          <div className="congrats-wrap">
+            <Congrats />
+            <button className="btn btn-secondary again-btn" type="button" onClick={reset} title="最初から (R)">
+              最初からもう一度
             </button>
           </div>
         ) : null}
 
         <p className="sr-only" aria-live="assertive">
-          {phase === 'landed' && winner ? `発表: ${winner.name}` : ''}
+          {announcement}
         </p>
       </footer>
 

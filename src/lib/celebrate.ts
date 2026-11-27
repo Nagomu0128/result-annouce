@@ -15,9 +15,9 @@ function getPill(): confetti.Shape | null {
 
 /**
  * クラッカー演出。画面の左下・右下から斜め上へ連続発射し、中央でも弾ける。
- * 戻り値の関数で途中停止できる。
+ * 戻り値の関数で途中停止できる（clearScreen = false なら発射だけ止めて、舞っている紙吹雪は残す）。
  */
-export function celebrate(): () => void {
+export function celebrate(): (clearScreen?: boolean) => void {
   const reduce =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -71,9 +71,9 @@ export function celebrate(): () => void {
     if (n >= 9) window.clearInterval(interval)
   }, 330)
 
-  return () => {
+  return (clearScreen = true) => {
     window.clearInterval(interval)
     timers.forEach((t) => window.clearTimeout(t))
-    confetti.reset()
+    if (clearScreen) confetti.reset()
   }
 }

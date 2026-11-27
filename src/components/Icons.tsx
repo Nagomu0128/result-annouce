@@ -51,3 +51,27 @@ export const ArrowRightIcon = () => (
     <path d="M4 12h15M13 6l6 6-6 6" />
   </svg>
 )
+
+export const ChevronUpIcon = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="M6 15l6-6 6 6" />
+  </svg>
+)
+
+export const ChevronDownIcon = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+)
+
+export const PauseIcon = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="M9 6v12M15 6v12" />
+  </svg>
+)
+
+export const PlayIcon = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="M8 5.5v13l10-6.5-10-6.5z" />
+  </svg>
+)
